@@ -1,6 +1,9 @@
 // Configuration - Fixed CSV URL
 const GOOGLE_SHEETS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSrTq3pkSJ4WziA5La7_NglgUhyGL58tPNiQgBLFopDqvaj9BQrR3Mnlb38lm5ueFeZv9eh6Ss70bPd/pub?output=csv';
 
+// Alternative URL for CORS-free access
+const PROXY_URL = 'https://api.allorigins.win/get?url=' + encodeURIComponent(GOOGLE_SHEETS_CSV_URL);
+
 // Global variables
 let participantsData = [];
 let loadingAttempts = 0;
@@ -85,20 +88,47 @@ async function loadParticipantsData() {
         console.log('Fetching participants data from Google Sheets...');
         console.log('URL:', GOOGLE_SHEETS_CSV_URL);
         
-        // Use no-cors mode to avoid CORS issues
-        const response = await fetch(GOOGLE_SHEETS_CSV_URL, {
-            method: 'GET',
-            mode: 'cors',
-            headers: {
-                'Accept': 'text/csv,text/plain,*/*',
-            },
-        });
+        let csvData;
+        let response;
+        
+        try {
+            // First try direct access
+            response = await fetch(GOOGLE_SHEETS_CSV_URL, {
+                method: 'GET',
+                mode: 'cors',
+                headers: {
+                    'Accept': 'text/csv,text/plain,*/*',
+                },
+            });
 
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status} - ${response.statusText}`);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status} - ${response.statusText}`);
+            }
+
+            csvData = await response.text();
+        } catch (directError) {
+            console.log('Direct access failed, trying proxy...', directError.message);
+            
+            try {
+                // Fallback to proxy for CORS issues
+                response = await fetch(PROXY_URL, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                    },
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Proxy error! status: ${response.status} - ${response.statusText}`);
+                }
+
+                const proxyData = await response.json();
+                csvData = proxyData.contents;
+            } catch (proxyError) {
+                console.log('Proxy access also failed:', proxyError.message);
+                throw new Error(`Both direct and proxy access failed. Direct: ${directError.message}, Proxy: ${proxyError.message}`);
+            }
         }
-
-        const csvData = await response.text();
         console.log('CSV data received (first 300 chars):', csvData.substring(0, 300));
         
         // Parse CSV data
@@ -427,6 +457,11 @@ function showNoApplicantsState() {
                 <i class="fas fa-refresh"></i>
                 Refresh Data
             </button>
+            <div style="margin-top: 1rem; padding: 1rem; background: #e8f4f8; border-radius: 8px; font-size: 0.9rem; color: #2c3e50;">
+                <strong>💡 Running locally?</strong><br>
+                For best results, serve this page through a web server or upload to online hosting. 
+                Local file access may have restrictions when fetching external data.
+            </div>
         </div>
     `;
 }
@@ -450,10 +485,13 @@ function handleLoadingError(error) {
         suggestion = 'Please ensure the spreadsheet is published publicly with link sharing enabled.';
     } else if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
         errorMessage = 'Network connection error.';
-        suggestion = 'Please check your internet connection or try again later.';
-    } else if (error.message.includes('CORS')) {
+        suggestion = 'Please check your internet connection or try again later. If running locally, try opening this page on a web server.';
+    } else if (error.message.includes('CORS') || error.message.includes('Cross-origin')) {
         errorMessage = 'Cross-origin request blocked.';
-        suggestion = 'The Google Sheets data may not be properly configured for public access.';
+        suggestion = 'This is common when running files locally. Try opening the page through a web server or online hosting.';
+    } else if (error.message.includes('Both direct and proxy access failed')) {
+        errorMessage = 'Unable to access participant data.';
+        suggestion = 'Both direct access and proxy failed. Please ensure you have an active internet connection and try again later.';
     }
     
     participantsContainer.innerHTML = `
@@ -481,6 +519,13 @@ function handleLoadingError(error) {
                     Refresh Page
                 </button>
             `}
+            <div style="margin-top: 1rem; padding: 1rem; background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; font-size: 0.9rem; color: #856404;">
+                <strong>💡 Troubleshooting Tips:</strong><br>
+                • If running locally, try opening through a web server (like Live Server in VS Code)<br>
+                • Check if you have an active internet connection<br>
+                • Ensure the Google Sheets document is published publicly<br>
+                • Try refreshing the page or clearing browser cache
+            </div>
         </div>
     `;
 }
