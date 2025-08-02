@@ -331,12 +331,10 @@ function createParticipantCard(participant, index) {
             </div>
         </div>
         <div class="participant-details">
-            ${email ? `
-                <div class="detail-item">
-                    <strong>Email:</strong>
-                    <span>${escapeHTML(email)}</span>
-                </div>
-            ` : ''}
+            <div class="detail-item">
+                <strong>LinkedIn:</strong>
+                <span>${linkedin && isValidURL(linkedin) ? `<a href="${escapeHTML(linkedin)}" target="_blank" style="color: #0077b5; text-decoration: none;">${escapeHTML(linkedin)}</a>` : 'N/A'}</span>
+            </div>
             ${mobile ? `
                 <div class="detail-item">
                     <strong>Mobile:</strong>
