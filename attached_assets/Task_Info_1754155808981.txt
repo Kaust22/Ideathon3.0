@@ -1,0 +1,50 @@
+
+
+TASK----    Make a event page which contains two card components containing the details of the participants with their Linkedin profiles. These details will be provided from the google form application. Applicants will apply through a google form QR code or the link of this google form. This google form will ask for students name, branch, email id, mobile number, year, and their linked in profile.
+
+
+Tech stack: html, css, javascript.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Description:-- 
+
+I have considered the event as: "Ideathon 3.0". It is organised by Yuktikula club of G.L. Bajaj institution of technology and management. This is the club for computer science engineering (data science) [CSE DS] branch.
+In this event, students of all the branches are allowed to participate. Here the students will pitch their ideas in the fields of AI, Data Science, Web, Automation, and Tech for Social Good. The best idea will a cash prize of 5000 Rs and will get support of the club to further work on this idea.
+Each team is to be consisting of 3 members including the team leader.
+
+Venue: Yuktikula club room
+date: 20/08/2025
+Last date to apply: 15/08/2025
+
+
+
+How i made this page:---
+
+
+1. 
+First I have made the google form which asks the above details and generated a QR code.
+Form Link:--   https://forms.gle/WPwoKiuZnPYWGPG88
+
+
+2.
+Now i have designed the event page consisting following tab:
+
+a)  "HOME":
+This tab contains the brief details of the club and very brief description of the event.
+
+b)  "Ideathon3.0":
+This tab contains the detailed description of the event like venue, date, time and what will we do in this event. It also contains the winners of past two ideathons( ai will generate images of two random people as winners.
+
+c)  "Apply":
+This tab contains the applicants details from the responses of the form.
+It also contains the form link and the QR code so that the applicant can apply with his convenience and displays the link wth proper placeholder if their is problem in displaying QR code. This tab tells that what process should be followed to apply and the number of members allowed i.e. 3. It also provides the detail for the application.
+
+d)  "Contact Us":
+This tab contains contact details the email of the club and incharge of this event( ai generates random email and number).
+
+
+
+
+
+
